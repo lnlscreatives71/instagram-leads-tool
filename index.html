@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shared Success Discovery Station</title>
+  <style>
+    /* ── Variables ─────────────────────────────────────────────────── */
+    :root {
+      --mg: #FF00FF;
+      --pu: #800080;
+      --tl: #00f2ff;
+      --bg: #080808;
+      --card: rgba(255,0,255,.07);
+      --border: rgba(128,0,128,.4);
+    }
+
+    /* ── Reset ─────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0a0014 0%, #080808 50%, #001414 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    /* ── Layout ────────────────────────────────────────────────────── */
+    .page { max-width: 1280px; margin: 0 auto; padding: 0 24px 60px; }
+
+    /* ── Header ────────────────────────────────────────────────────── */
+    .header { text-align: center; padding: 44px 0 20px; }
+    .header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.6rem);
+      font-weight: 900;
+      background: linear-gradient(90deg, #FF00FF 0%, #800080 50%, #00f2ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+    .header p {
+      color: var(--tl);
+      font-size: .75rem;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-top: 10px;
+      opacity: .7;
+    }
+    .divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #FF00FF 30%, #00f2ff 70%, transparent);
+      margin: 22px 0;
+      border: none;
+    }
+
+    /* ── Config grid ───────────────────────────────────────────────── */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) { .config-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 20px;
+    }
+    .card-title {
+      font-size: .7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--mg);
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    label {
+      display: block;
+      font-size: .76rem;
+      color: #aaa;
+      margin-bottom: 5px;
+      margin-top: 14px;
+    }
+    label:first-of-type { margin-top: 0; }
+
+    input[type=text], input[type=password], input[type=number], textarea, select {
+      width: 100%;
+      background: rgba(0,242,255,.04);
+      border: 1px solid rgba(0,242,255,.22);
+      color: #e0e0e0;
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: .86rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--mg);
+      box-shadow: 0 0 10px rgba(255,0,255,.18);
+    }
+    textarea { resize: vertical; min-height: 105px; }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* ── Launch button ─────────────────────────────────────────────── */
+    .launch-btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #FF00FF 0%, #800080 100%);
+      color: #fff;
+      border: none;
+      border-radius: 30px;
+      font-size: .95rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin: 6px 0 22px;
+      box-shadow: 0 0 22px rgba(255,0,255,.4);
+      transition: all .25s;
+    }
+    .launch-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #00f2ff 0%, #800080 100%);
+      box-shadow: 0 0 32px rgba(0,242,255,.5);
+      transform: translateY(-2px);
+    }
+    .launch-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    /* ── Progress section ──────────────────────────────────────────── */
+    #progress-section { display: none; margin-bottom: 22px; }
+
+    .phase-track {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .phase {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 15px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-size: .78rem;
+      background: rgba(0,0,0,.3);
+      transition: all .3s;
+      white-space: nowrap;
+    }
+    .phase.active { border-color: var(--mg); background: rgba(255,0,255,.1); color: var(--mg); }
+    .phase.done   { border-color: var(--tl); background: rgba(0,242,255,.07); color: var(--tl); }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #555; flex-shrink: 0; }
+    .active .dot { background: var(--mg); animation: pulse 1s infinite; }
+    .done   .dot { background: var(--tl); }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+    .progress-bar-wrap {
+      background: rgba(255,255,255,.06);
+      border-radius: 10px;
+      height: 5px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FF00FF, #00f2ff);
+      border-radius: 10px;
+      transition: width .6s ease;
+      width: 0%;
+    }
+
+    .log {
+      background: rgba(0,0,0,.45);
+      border: 1px solid rgba(0,242,255,.18);
+      border-radius: 8px;
+      padding: 11px 15px;
+      font-size: .8rem;
+      color: var(--tl);
+      font-family: 'Courier New', monospace;
+      min-height: 36px;
+    }
+
+    /* ── Error box ─────────────────────────────────────────────────── */
+    #error-box {
+      display: none;
+      background: rgba(255,50,50,.08);
+      border: 1px solid rgba(255,80,80,.4);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #ff7070;
+      font-size: .85rem;
+      margin-bottom: 18px;
+    }
+
+    /* ── Metrics ───────────────────────────────────────────────────── */
+    #metrics-section { display: none; margin-bottom: 22px; }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 820px) { .metrics-grid { grid-template-columns: repeat(2,1fr); } }
+
+    .metric-card {
+      background: rgba(255,0,255,.07);
+      border: 1px solid rgba(255,0,255,.32);
+      border-radius: 12px;
+      padding: 18px 10px;
+      text-align: center;
+    }
+    .metric-card .val {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--mg);
+      line-height: 1.1;
+    }
+    .metric-card .lbl {
+      font-size: .66rem;
+      color: var(--tl);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-top: 7px;
+    }
+
+    /* ── Table section ─────────────────────────────────────────────── */
+    #table-section { display: none; }
+    .table-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .table-hdr h2 {
+      font-size: 1rem;
+      color: var(--mg);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .dl-btn {
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #00f2ff 0%, #800080 100%);
+      color: #000;
+      border: none;
+      border-radius: 20px;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(0,242,255,.35);
+      transition: all .25s;
+    }
+    .dl-btn:hover {
+      box-shadow: 0 0 26px rgba(0,242,255,.6);
+      transform: translateY(-1px);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(0,242,255,.18);
+      max-height: 560px;
+      overflow-y: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    thead th {
+      background: rgba(128,0,128,.35);
+      color: var(--tl);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 11px 13px;
+      text-align: left;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover { background: rgba(128,0,128,.55); }
+    thead th .sort-icon { margin-left: 4px; opacity: .5; }
+    tbody tr { border-bottom: 1px solid rgba(255,255,255,.04); transition: background .15s; }
+    tbody tr:hover { background: rgba(255,0,255,.05); }
+    tbody td { padding: 9px 13px; color: #ddd; white-space: nowrap; }
+    tbody td a { color: var(--tl); text-decoration: none; }
+    tbody td a:hover { text-decoration: underline; }
+
+    /* Post type tags */
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 10px;
+      font-size: .7rem;
+      font-weight: 700;
+    }
+    .tag-reels    { background: rgba(255,0,255,.15); color: #FF00FF; border: 1px solid rgba(255,0,255,.3); }
+    .tag-carousels{ background: rgba(0,242,255,.1);  color: #00f2ff; border: 1px solid rgba(0,242,255,.3); }
+    .tag-images   { background: rgba(128,0,128,.2);  color: #c080ff; border: 1px solid rgba(128,0,128,.4); }
+    .tag-na       { background: rgba(100,100,100,.2);color: #888; }
+
+    /* Engagement colouring */
+    .eng-hi  { color: #00ff88; font-weight: 700; }
+    .eng-mid { color: #ffdd00; }
+    .eng-lo  { color: #ff6060; }
+
+    /* Revenue */
+    .rev { color: #FF00FF; font-weight: 700; }
+
+    /* Contact */
+    .contact-found { color: #00ff88; }
+    .contact-miss  { color: #555; }
+
+    /* ── Formula explainer ─────────────────────────────────────────── */
+    .formula-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 600px) { .formula-row { grid-template-columns: 1fr; } }
+    .formula-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .formula-card code {
+      color: var(--tl);
+      font-size: .88rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .formula-card p { color: #888; font-size: .76rem; }
+    .formula-card .example-val { color: var(--mg); font-size: 1.5rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Header ── -->
+  <div class="header">
+    <h1>✦ Shared Success Discovery Station ✦</h1>
+    <p>Micro-Influencer Intelligence Platform</p>
+    <a href="/guide" target="_blank" style="display:inline-block;margin-top:12px;padding:6px 18px;border:1px solid rgba(0,242,255,.35);border-radius:20px;color:#00f2ff;font-size:.72rem;letter-spacing:3px;text-transform:uppercase;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='rgba(0,242,255,.08)'" onmouseout="this.style.background='transparent'">
+      📖 &nbsp; User Guide
+    </a>
+  </div>
+  <hr class="divider" />
+
+  <!-- ── Config ── -->
+  <div class="config-grid">
+
+    <div class="card">
+      <div class="card-title">⚙ API Configuration</div>
+      <label for="api-token">
+        Apify API Token
+        <span id="env-badge" style="display:none;margin-left:8px;padding:2px 8px;background:rgba(0,255,136,.12);border:1px solid rgba(0,255,136,.3);border-radius:10px;color:#00ff88;font-size:.68rem;letter-spacing:1px;">
+          ✓ SET VIA ENV
+        </span>
+      </label>
+      <input type="password" id="api-token" placeholder="apify_api_  (leave blank to use server key)" autocomplete="off" />
+      <label for="results-limit">Posts to Scan per Hashtag</label>
+      <input type="number" id="results-limit" value="150" min="20" max="500" />
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 Search Parameters</div>
+      <label for="hashtags">Hashtags / Keywords <span style="color:#666">(one per line)</span></label>
+      <textarea id="hashtags" placeholder="fitness&#10;wellness&#10;lifecoach&#10;manifestation"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Filters &amp; Limits</div>
+      <label>Follower Range</label>
+      <div class="row2">
+        <div>
+          <label for="min-f" style="margin-top:0">Min</label>
+          <input type="number" id="min-f" value="20000" min="0" step="1000" />
+        </div>
+        <div>
+          <label for="max-f" style="margin-top:0">Max</label>
+          <input type="number" id="max-f" value="125000" min="0" step="1000" />
+        </div>
+      </div>
+      <label for="max-audit">Max Profiles to Deep-Audit</label>
+      <input type="number" id="max-audit" value="20" min="5" max="50" step="5" />
+    </div>
+
+  </div>
+
+  <button class="launch-btn" id="launch-btn" onclick="runDiscovery()">
+    🚀 &nbsp; Launch Discovery
+  </button>
+
+  <!-- ── Formula explainer (hidden after run starts) ── -->
+  <div id="formula-section">
+    <hr class="divider" />
+    <div class="formula-row">
+      <div class="formula-card">
+        <code>(Followers × 0.04 × 3) × 0.015 × $97</code>
+        <p>4% conversion · 3-touch sequence · 1.5% platform fee · $97 offer price</p>
+      </div>
+      <div class="formula-card">
+        <p style="color:#aaa;font-size:.75rem;margin-bottom:6px">Example — 50,000 followers</p>
+        <div class="example-val">$174.60</div>
+        <p>projected revenue per influencer</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Error ── -->
+  <div id="error-box"></div>
+
+  <!-- ── Progress ── -->
+  <div id="progress-section">
+    <div class="phase-track">
+      <div class="phase" id="ph1"><span class="dot"></span> Phase 1 · Discovery</div>
+      <div style="color:#555;font-size:1.2rem">›</div>
+      <div class="phase" id="ph2"><span class="dot"></span> Phase 2 · Deep Audit</div>
+      <div style="color:#555;font-size:1.2rem">›</div>
+      <div class="phase" id="ph3"><span class="dot"></span> Phase 3 · Analytics</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="pbar"></div></div>
+    <div class="log" id="log-box">Initializing…</div>
+  </div>
+
+  <!-- ── Summary Metrics ── -->
+  <div id="metrics-section">
+    <hr class="divider" />
+    <div style="font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--mg);margin-bottom:14px;font-weight:700">
+      ✦ Lead Intelligence Summary
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="val" id="m-leads">—</div><div class="lbl">Qualified Leads</div></div>
+      <div class="metric-card"><div class="val" id="m-eng">—</div><div class="lbl">Avg Engagement</div></div>
+      <div class="metric-card"><div class="val" id="m-rev">—</div><div class="lbl">Total Rev. Potential</div></div>
+      <div class="metric-card"><div class="val" id="m-followers">—</div><div class="lbl">Avg Followers</div></div>
+      <div class="metric-card"><div class="val" id="m-emails">—</div><div class="lbl">Leads with Email</div></div>
+    </div>
+  </div>
+
+  <!-- ── Lead Table ── -->
+  <div id="table-section">
+    <hr class="divider" />
+    <div class="table-hdr">
+      <h2>📋 Qualified Lead Dashboard</h2>
+      <button class="dl-btn" onclick="downloadCSV()">⬇ &nbsp; Download CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table id="leads-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">Handle <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(1)">Followers <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(2)">Engagement % <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(3)">Posts/Wk <span class="sort-icon">↕</span></th>
+            <th>Top Format</th>
+            <th onclick="sortTable(5)">Avg Likes <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(6)">Avg Comments <span class="sort-icon">↕</span></th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th onclick="sortTable(9)">Rev. Projection <span class="sort-icon">↕</span></th>
+            <th>Profile</th>
+          </tr>
+        </thead>
+        <tbody id="leads-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+/* ── Check if server env token is configured ─────────────────────────── */
+(async () => {
+  try {
+    const res = await fetch('/api/token_status');
+    const { configured } = await res.json();
+    if (configured) {
+      document.getElementById('env-badge').style.display = 'inline';
+      document.getElementById('api-token').placeholder   = 'Leave blank — server key is active';
+    }
+  } catch (_) {}
+})();
+
+/* ── State ────────────────────────────────────────────────────────────── */
+let leadsData = [];
+let sortCol = 2, sortAsc = false;   // default: engagement rate desc
+
+/* ── Helpers ──────────────────────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const fmt = n => typeof n === 'number' ? n.toLocaleString() : n;
+const fmtK = n => n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n);
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function setProgress(pct) {
+  $('pbar').style.width = pct + '%';
+}
+
+function setLog(msg) {
+  $('log-box').textContent = '› ' + msg;
+}
+
+function setPhase(id, state) {
+  const el = $(id);
+  el.classList.remove('active', 'done');
+  if (state) el.classList.add(state);
+}
+
+function showError(msg) {
+  const box = $('error-box');
+  box.textContent = '⚠ ' + msg;
+  box.style.display = 'block';
+}
+
+function clearError() {
+  $('error-box').style.display = 'none';
+  $('error-box').textContent = '';
+}
+
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  const json = await res.json();
+  if (!res.ok || json.error) throw new Error(json.error || `HTTP ${res.status}`);
+  return json;
+}
+
+async function pollUntilDone(runId, token, label) {
+  let attempts = 0;
+  while (true) {
+    attempts++;
+    if (attempts > 120) throw new Error(`${label} timed out after 10 minutes.`);
+    const data = await apiFetch(
+      `/api/status?runId=${encodeURIComponent(runId)}&token=${encodeURIComponent(token)}`
+    );
+    setLog(`${label} — status: ${data.status} (${attempts * 5}s elapsed)`);
+    if (data.status === 'SUCCEEDED') return data;
+    if (data.status === 'FAILED' || data.status === 'ABORTED') {
+      throw new Error(`${label} failed with status: ${data.status}`);
+    }
+    await sleep(5000);
+  }
+}
+
+/* ── Main discovery flow ──────────────────────────────────────────────── */
+async function runDiscovery() {
+  clearError();
+
+  const token     = $('api-token').value.trim();
+  const rawTags   = $('hashtags').value.trim();
+  const minF      = parseInt($('min-f').value) || 20000;
+  const maxF      = parseInt($('max-f').value) || 125000;
+  const maxAudit  = parseInt($('max-audit').value) || 20;
+  const limit     = parseInt($('results-limit').value) || 150;
+
+  if (!token)   return showError('Enter your Apify API token.');
+  if (!rawTags) return showError('Enter at least one hashtag.');
+
+  const hashtags = rawTags.split('\n').map(h => h.trim().replace(/^#/, '')).filter(Boolean);
+
+  // UI state
+  $('launch-btn').disabled = true;
+  $('formula-section').style.display = 'none';
+  $('progress-section').style.display = 'block';
+  $('metrics-section').style.display = 'none';
+  $('table-section').style.display = 'none';
+  setProgress(0);
+
+  try {
+    /* ── Phase 1: Discovery ── */
+    setPhase('ph1', 'active');
+    setLog('Starting hashtag discovery scan…');
+    setProgress(5);
+
+    const disc = await apiFetch('/api/discover', {
+      method: 'POST',
+      body: JSON.stringify({ token, hashtags, resultsLimit: limit }),
+    });
+    setLog(`Discovery actor started (runId: ${disc.runId})`);
+    setProgress(10);
+
+    await pollUntilDone(disc.runId, token, 'Phase 1 · Discovery');
+    setProgress(28);
+    setLog('Discovery complete — fetching profile list…');
+
+    const profilesData = await apiFetch('/api/get_profiles', {
+      method: 'POST',
+      body: JSON.stringify({
+        token,
+        runId: disc.runId,
+        minFollowers: minF,
+        maxFollowers: maxF,
+        maxAudit,
+      }),
+    });
+    const { usernames, stats } = profilesData;
+    setPhase('ph1', 'done');
+    setProgress(35);
+    setLog(
+      `Phase 1 done — ${stats.totalPosts.toLocaleString()} posts · ` +
+      `${stats.uniqueProfiles.toLocaleString()} profiles · ` +
+      `${stats.qualifiedProfiles.toLocaleString()} in range · ` +
+      `${stats.auditTargets} queued for audit`
+    );
+
+    if (!usernames.length) {
+      throw new Error(
+        `No profiles found in the ${minF.toLocaleString()}–${maxF.toLocaleString()} follower range. ` +
+        'Try broader hashtags or a wider follower range.'
+      );
+    }
+
+    /* ── Phase 2: Deep Audit ── */
+    setPhase('ph2', 'active');
+    await sleep(800);
+    setLog(`Starting deep audit on ${usernames.length} profiles…`);
+
+    const audit = await apiFetch('/api/audit', {
+      method: 'POST',
+      body: JSON.stringify({ token, usernames }),
+    });
+    setLog(`Audit actor started (runId: ${audit.runId})`);
+    setProgress(40);
+
+    await pollUntilDone(audit.runId, token, 'Phase 2 · Deep Audit');
+    setPhase('ph2', 'done');
+    setProgress(72);
+    setLog('Deep audit complete — processing analytics…');
+
+    /* ── Phase 3: Analytics ── */
+    setPhase('ph3', 'active');
+    await sleep(500);
+
+    const results = await apiFetch('/api/get_results', {
+      method: 'POST',
+      body: JSON.stringify({
+        token,
+        runId: audit.runId,
+        minFollowers: minF,
+        maxFollowers: maxF,
+      }),
+    });
+
+    leadsData = results.leads;
+    setPhase('ph3', 'done');
+    setProgress(100);
+    setLog(`✅ Complete — ${leadsData.length} qualified leads ready for outreach.`);
+
+    renderMetrics(leadsData);
+    renderTable(leadsData);
+
+    $('metrics-section').style.display = 'block';
+    $('table-section').style.display   = 'block';
+
+  } catch (err) {
+    setProgress(0);
+    setPhase('ph1', '');
+    setPhase('ph2', '');
+    setPhase('ph3', '');
+    showError(err.message);
+    setLog('Run stopped due to error.');
+  } finally {
+    $('launch-btn').disabled = false;
+  }
+}
+
+/* ── Metrics ──────────────────────────────────────────────────────────── */
+function renderMetrics(leads) {
+  if (!leads.length) return;
+  const avgEng = leads.reduce((s, l) => s + l.engagementRate, 0) / leads.length;
+  const totalRev = leads.reduce((s, l) => s + l.revenueProjection, 0);
+  const avgFol = leads.reduce((s, l) => s + l.followers, 0) / leads.length;
+  const withEmail = leads.filter(l => l.email !== 'N/A').length;
+
+  $('m-leads').textContent    = leads.length;
+  $('m-eng').textContent      = avgEng.toFixed(2) + '%';
+  $('m-rev').textContent      = '$' + Math.round(totalRev).toLocaleString();
+  $('m-followers').textContent = fmtK(Math.round(avgFol));
+  $('m-emails').textContent   = withEmail;
+}
+
+/* ── Table ────────────────────────────────────────────────────────────── */
+function tagClass(type) {
+  const t = (type || '').toLowerCase();
+  if (t === 'reels')    return 'tag tag-reels';
+  if (t === 'carousels')return 'tag tag-carousels';
+  if (t === 'images')   return 'tag tag-images';
+  return 'tag tag-na';
+}
+
+function engClass(rate) {
+  if (rate >= 3)  return 'eng-hi';
+  if (rate >= 1)  return 'eng-mid';
+  return 'eng-lo';
+}
+
+function renderTable(leads) {
+  const sorted = [...leads].sort((a, b) => {
+    const cols = [
+      'handle', 'followers', 'engagementRate', 'postingFrequency',
+      'topPostType', 'avgLikes', 'avgComments', 'email', 'phone', 'revenueProjection'
+    ];
+    const key = cols[sortCol];
+    const av = a[key], bv = b[key];
+    if (typeof av === 'number') return sortAsc ? av - bv : bv - av;
+    return sortAsc
+      ? String(av).localeCompare(String(bv))
+      : String(bv).localeCompare(String(av));
+  });
+
+  const tbody = $('leads-tbody');
+  tbody.innerHTML = sorted.map(l => `
+    <tr>
+      <td><strong style="color:#e0e0e0">${l.handle}</strong><br>
+          <small style="color:#555">${l.fullName}</small></td>
+      <td>${l.followers.toLocaleString()}</td>
+      <td class="${engClass(l.engagementRate)}">${l.engagementRate.toFixed(2)}%</td>
+      <td>${l.postingFrequency}/wk</td>
+      <td><span class="${tagClass(l.topPostType)}">${l.topPostType}</span></td>
+      <td>${l.avgLikes.toLocaleString()}</td>
+      <td>${l.avgComments.toLocaleString()}</td>
+      <td class="${l.email !== 'N/A' ? 'contact-found' : 'contact-miss'}">${l.email}</td>
+      <td class="${l.phone !== 'N/A' ? 'contact-found' : 'contact-miss'}">${l.phone}</td>
+      <td class="rev">$${l.revenueProjection.toLocaleString()}</td>
+      <td><a href="${l.profileUrl}" target="_blank" rel="noopener">↗ View</a></td>
+    </tr>
+  `).join('');
+}
+
+function sortTable(col) {
+  if (sortCol === col) sortAsc = !sortAsc;
+  else { sortCol = col; sortAsc = false; }
+  if (leadsData.length) renderTable(leadsData);
+}
+
+/* ── CSV Download ─────────────────────────────────────────────────────── */
+function downloadCSV() {
+  if (!leadsData.length) return;
+  const headers = [
+    'Handle','Full Name','Profile URL','Followers','Following','Total Posts',
+    'Engagement Rate (%)','Post Frequency (wk)','Avg Likes','Avg Comments',
+    'Total Likes (15 posts)','Total Comments (15 posts)',
+    'Top Post Type','Reels','Carousels','Images',
+    'Email','Phone','Bio','Revenue Projection ($)'
+  ];
+  const rows = leadsData.map(l => [
+    l.handle, l.fullName, l.profileUrl, l.followers, l.following, l.totalPosts,
+    l.engagementRate, l.postingFrequency, l.avgLikes, l.avgComments,
+    l.totalLikes, l.totalComments,
+    l.topPostType, l.reels, l.carousels, l.images,
+    l.email, l.phone,
+    '"' + (l.bio || '').replace(/"/g, '""') + '"',
+    l.revenueProjection
+  ]);
+
+  const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `shared_success_leads_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

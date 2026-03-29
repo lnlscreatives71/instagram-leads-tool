@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Guide — Shared Success Discovery Station</title>
+  <style>
+    :root {
+      --mg: #FF00FF;
+      --pu: #800080;
+      --tl: #00f2ff;
+      --card: rgba(255,0,255,.07);
+      --border: rgba(128,0,128,.4);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0a0014 0%, #080808 50%, #001414 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    /* ── Layout ── */
+    .layout { display: flex; max-width: 1200px; margin: 0 auto; padding: 0 24px 80px; gap: 40px; }
+    .sidebar { width: 240px; flex-shrink: 0; padding-top: 50px; position: sticky; top: 30px; align-self: flex-start; }
+    .content { flex: 1; min-width: 0; }
+
+    /* ── Header ── */
+    .header { text-align: center; padding: 44px 24px 28px; max-width: 1200px; margin: 0 auto; }
+    .header h1 {
+      font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+      font-weight: 900;
+      background: linear-gradient(90deg, #FF00FF 0%, #800080 50%, #00f2ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+    .header p { color: var(--tl); font-size: .75rem; letter-spacing: 5px; text-transform: uppercase; margin-top: 8px; opacity: .7; }
+    .divider { height: 2px; background: linear-gradient(90deg, transparent, #FF00FF 30%, #00f2ff 70%, transparent); margin: 0 24px 0; border: none; }
+
+    /* ── Sidebar nav ── */
+    .sidebar nav a {
+      display: block;
+      color: #aaa;
+      text-decoration: none;
+      font-size: .78rem;
+      padding: 6px 12px;
+      border-left: 2px solid rgba(128,0,128,.3);
+      margin-bottom: 4px;
+      transition: all .2s;
+      letter-spacing: .5px;
+    }
+    .sidebar nav a:hover, .sidebar nav a.active {
+      color: var(--tl);
+      border-left-color: var(--tl);
+      background: rgba(0,242,255,.05);
+    }
+    .sidebar-title {
+      font-size: .65rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--mg);
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding-left: 12px;
+    }
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 24px;
+      padding: 8px 18px;
+      background: linear-gradient(135deg, #FF00FF 0%, #800080 100%);
+      color: #fff;
+      border-radius: 20px;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 0 0 14px rgba(255,0,255,.3);
+      transition: all .2s;
+    }
+    .back-btn:hover { box-shadow: 0 0 22px rgba(0,242,255,.4); background: linear-gradient(135deg, #00f2ff 0%, #800080 100%); }
+
+    /* ── Sections ── */
+    section { margin-top: 56px; scroll-margin-top: 30px; }
+    section:first-of-type { margin-top: 40px; }
+
+    .section-label {
+      font-size: .65rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--mg);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(128,0,128,.35);
+    }
+    h3 { font-size: 1rem; font-weight: 700; color: var(--tl); margin: 24px 0 10px; }
+    p { color: #ccc; margin-bottom: 14px; font-size: .9rem; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+    .card-tl { border-color: rgba(0,242,255,.3); background: rgba(0,242,255,.05); }
+    .card-mg { border-color: rgba(255,0,255,.3); background: rgba(255,0,255,.05); }
+    .card-green { border-color: rgba(0,255,136,.25); background: rgba(0,255,136,.04); }
+
+    /* ── Steps ── */
+    .steps { counter-reset: step; display: flex; flex-direction: column; gap: 16px; }
+    .step {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .step-num {
+      counter-increment: step;
+      content: counter(step);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF00FF, #800080);
+      color: #fff;
+      font-weight: 900;
+      font-size: .85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(255,0,255,.3);
+    }
+    .step-body h4 { color: #fff; font-size: .9rem; margin-bottom: 5px; }
+    .step-body p  { color: #bbb; font-size: .83rem; margin: 0; }
+
+    /* ── Code / Formula ── */
+    code {
+      background: rgba(0,242,255,.08);
+      border: 1px solid rgba(0,242,255,.2);
+      color: var(--tl);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: .82rem;
+      font-family: 'Courier New', monospace;
+    }
+    .formula-box {
+      background: rgba(0,0,0,.4);
+      border: 1px solid rgba(0,242,255,.25);
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-family: 'Courier New', monospace;
+      color: var(--tl);
+      font-size: .88rem;
+      margin: 12px 0;
+      letter-spacing: .5px;
+    }
+
+    /* ── Metric table ── */
+    .metric-table { width: 100%; border-collapse: collapse; font-size: .83rem; margin-top: 10px; }
+    .metric-table th {
+      background: rgba(128,0,128,.3);
+      color: var(--tl);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: .72rem;
+    }
+    .metric-table td { padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.05); color: #ccc; }
+    .metric-table tr:hover td { background: rgba(255,0,255,.04); }
+    .metric-table td:first-child { color: #fff; font-weight: 600; }
+
+    /* ── Callouts ── */
+    .callout {
+      display: flex;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin: 14px 0;
+      align-items: flex-start;
+    }
+    .callout-tip  { background: rgba(0,255,136,.05); border: 1px solid rgba(0,255,136,.2); }
+    .callout-warn { background: rgba(255,200,0,.05);  border: 1px solid rgba(255,200,0,.2); }
+    .callout-info { background: rgba(0,242,255,.05);  border: 1px solid rgba(0,242,255,.2); }
+    .callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .callout-tip  p { color: #00ff88; }
+    .callout-warn p { color: #ffd000; }
+    .callout-info p { color: var(--tl); }
+    .callout p { font-size: .84rem; margin: 0; }
+
+    /* ── Engagement bands ── */
+    .band-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 12px; }
+    .band {
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .band-hi   { background: rgba(0,255,136,.08); border: 1px solid rgba(0,255,136,.25); }
+    .band-mid  { background: rgba(255,221,0,.07); border: 1px solid rgba(255,221,0,.25); }
+    .band-lo   { background: rgba(255,80,80,.07); border: 1px solid rgba(255,80,80,.2); }
+    .band .rate   { font-size: 1.3rem; font-weight: 800; }
+    .band-hi .rate  { color: #00ff88; }
+    .band-mid .rate { color: #ffdd00; }
+    .band-lo .rate  { color: #ff6060; }
+    .band .label { font-size: .7rem; text-transform: uppercase; letter-spacing: 2px; margin-top: 4px; color: #aaa; }
+    .band .note  { font-size: .75rem; color: #999; margin-top: 6px; }
+
+    /* ── FAQ ── */
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    summary {
+      padding: 14px 18px;
+      cursor: pointer;
+      font-size: .88rem;
+      font-weight: 600;
+      color: #e0e0e0;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background .2s;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; color: var(--mg); font-size: 1.1rem; font-weight: 300; }
+    details[open] summary::after { content: '−'; }
+    summary:hover { background: rgba(255,0,255,.06); }
+    details .ans { padding: 0 18px 16px; font-size: .84rem; color: #bbb; }
+
+    /* ── Tags ── */
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: .72rem; font-weight: 700; margin: 2px; }
+    .tag-mg  { background: rgba(255,0,255,.15); color: var(--mg); border: 1px solid rgba(255,0,255,.3); }
+    .tag-tl  { background: rgba(0,242,255,.1);  color: var(--tl); border: 1px solid rgba(0,242,255,.3); }
+    .tag-pu  { background: rgba(128,0,128,.2);  color: #c080ff; border: 1px solid rgba(128,0,128,.4); }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .layout  { padding: 0 16px 60px; }
+      .band-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>✦ Shared Success Discovery Station ✦</h1>
+  <p>Complete User Guide</p>
+</div>
+<hr class="divider" />
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <a href="/" class="back-btn">← Launch App</a>
+    <div class="sidebar-title">Contents</div>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#before-you-start">Before You Start</a>
+      <a href="#how-to-use">How To Use</a>
+      <a href="#understanding-metrics">Understanding Metrics</a>
+      <a href="#revenue-formula">Revenue Formula</a>
+      <a href="#engagement-guide">Engagement Guide</a>
+      <a href="#hashtag-tips">Hashtag Strategy</a>
+      <a href="#reading-results">Reading Results</a>
+      <a href="#exporting">Exporting Leads</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+
+  <!-- Main content -->
+  <div class="content">
+
+    <!-- Overview -->
+    <section id="overview">
+      <div class="section-label">Section 01</div>
+      <h2>What is the Discovery Station?</h2>
+      <p>
+        The <strong style="color:#fff">Shared Success Discovery Station</strong> is a two-phase
+        micro-influencer research tool. It searches Instagram by hashtag, filters accounts to
+        your exact follower range, pulls their last 15 posts, and returns a ranked lead list
+        with engagement rates, contact info, and projected revenue — ready to download as a CSV.
+      </p>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px">
+        <div class="card card-mg" style="text-align:center">
+          <div style="font-size:1.5rem;margin-bottom:8px">🔍</div>
+          <div style="color:#fff;font-weight:700;margin-bottom:5px">Phase 1</div>
+          <div style="color:#bbb;font-size:.8rem">Hashtag discovery — scans posts, extracts unique profile handles, filters by follower count</div>
+        </div>
+        <div class="card card-tl" style="text-align:center">
+          <div style="font-size:1.5rem;margin-bottom:8px">🔬</div>
+          <div style="color:#fff;font-weight:700;margin-bottom:5px">Phase 2</div>
+          <div style="color:#bbb;font-size:.8rem">Deep audit — fetches last 15 posts per profile, grabs contact info, calculates all metrics</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div style="font-size:1.5rem;margin-bottom:8px">📊</div>
+          <div style="color:#fff;font-weight:700;margin-bottom:5px">Phase 3</div>
+          <div style="color:#bbb;font-size:.8rem">Analytics — engagement rate, posting frequency, post mix, revenue projection</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Before You Start -->
+    <section id="before-you-start">
+      <div class="section-label">Section 02</div>
+      <h2>Before You Start</h2>
+
+      <h3>What you need</h3>
+      <div class="card">
+        <p style="margin-bottom:10px">✦ &nbsp;<strong style="color:#fff">An Apify account</strong> — sign up free at <code>apify.com</code></p>
+        <p style="margin-bottom:10px">✦ &nbsp;<strong style="color:#fff">Your Apify API token</strong> — found in your Apify console under <code>Settings → Integrations</code></p>
+        <p>✦ &nbsp;<strong style="color:#fff">Two Instagram scrapers</strong> connected in your Apify account:<br>
+          <span style="margin-left:20px">→ <code>apify/instagram-scraper</code> (hashtag discovery)</span><br>
+          <span style="margin-left:20px">→ <code>apify/instagram-profile-scraper</code> (deep audit)</span>
+        </p>
+      </div>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <p><strong>Keep your API token private.</strong> Never share it publicly or paste it into chat messages. Treat it like a password — rotate it at <code>apify.com/account/integrations</code> if it is ever exposed.</p>
+      </div>
+
+      <h3>Apify usage costs</h3>
+      <p>
+        Both scrapers consume Apify credits. Approximate usage per run:
+      </p>
+      <table class="metric-table">
+        <thead><tr><th>Action</th><th>Approx. Credits Used</th></tr></thead>
+        <tbody>
+          <tr><td>Scan 150 posts via hashtag</td><td>~15–30 credits</td></tr>
+          <tr><td>Deep audit 20 profiles (15 posts each)</td><td>~60–120 credits</td></tr>
+          <tr><td>Full discovery run (150 posts + 20 profiles)</td><td>~75–150 credits</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-tip" style="margin-top:14px">
+        <span class="callout-icon">💡</span>
+        <p>Apify free tier includes $5 of monthly credits — enough for several test runs. Upgrade to a paid plan for production volume.</p>
+      </div>
+    </section>
+
+    <!-- How to Use -->
+    <section id="how-to-use">
+      <div class="section-label">Section 03</div>
+      <h2>How To Use — Step by Step</h2>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Enter Your Apify API Token</h4>
+            <p>Paste your token into the <strong>API Token</strong> field. It is masked for privacy and never stored — you will need to re-enter it each session. The token starts with <code>apify_api_</code>.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Enter Hashtags</h4>
+            <p>Type one hashtag per line in the <strong>Hashtags / Keywords</strong> box. Do not include the <code>#</code> symbol — just the word (e.g. <code>fitness</code>). The more targeted your hashtags, the more relevant your leads.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Set Your Follower Range</h4>
+            <p>The default is <code>20,000 – 125,000</code> — the micro-influencer sweet spot. Accounts below 20K may lack reach; accounts above 125K charge premium rates. Adjust to your campaign budget.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>Set Max Profiles to Audit</h4>
+            <p>This controls how many profiles get the full 15-post deep audit. More profiles = more data but longer run time. Start with <code>20</code> for a quick test, go up to <code>50</code> for a thorough sweep.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h4>Click Launch Discovery</h4>
+            <p>The app runs Phase 1 (hashtag scan), waits for it to finish, then automatically starts Phase 2 (deep audit). The status bar polls every 5 seconds. A full run typically takes <strong>3–8 minutes</strong> depending on how many profiles are audited.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <h4>Review Results &amp; Download CSV</h4>
+            <p>Results appear sorted by <strong>Engagement Rate</strong> (highest first). Click any column header to re-sort. When ready, click <strong>Download CSV</strong> to export the full qualified lead list.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="callout callout-info" style="margin-top:20px">
+        <span class="callout-icon">ℹ</span>
+        <p><strong>Don't close the tab</strong> while a run is in progress. The app polls Apify for status — closing the browser will stop the polling (though the Apify run itself continues in the cloud and you can re-fetch results later).</p>
+      </div>
+    </section>
+
+    <!-- Understanding Metrics -->
+    <section id="understanding-metrics">
+      <div class="section-label">Section 04</div>
+      <h2>Understanding the Metrics</h2>
+
+      <table class="metric-table">
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>What It Measures</th>
+            <th>Why It Matters</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Followers</td>
+            <td>Total follower count at time of audit</td>
+            <td>Determines reach — the denominator for all rate calculations</td>
+          </tr>
+          <tr>
+            <td>Engagement Rate (%)</td>
+            <td>(Avg Likes + Avg Comments) ÷ Followers × 100</td>
+            <td>The single most important quality signal — a high rate means the audience is genuinely active</td>
+          </tr>
+          <tr>
+            <td>Posts / Wk</td>
+            <td>Posts published in the last 30 days ÷ 4.33</td>
+            <td>Posting consistency — more frequent creators have warmer audiences and shorter campaign timelines</td>
+          </tr>
+          <tr>
+            <td>Top Format</td>
+            <td>Which post type (Reels / Carousels / Images) appears most in their last 15 posts</td>
+            <td>Match your campaign creative format to what they already do best</td>
+          </tr>
+          <tr>
+            <td>Avg Likes</td>
+            <td>Mean likes across last 15 posts</td>
+            <td>Raw popularity signal; use alongside engagement rate</td>
+          </tr>
+          <tr>
+            <td>Avg Comments</td>
+            <td>Mean comments across last 15 posts</td>
+            <td>Comments indicate intent and genuine conversation — often more valuable than likes</td>
+          </tr>
+          <tr>
+            <td>Email / Phone</td>
+            <td>Public contact info from their bio or business profile</td>
+            <td>Direct outreach — no DM required</td>
+          </tr>
+          <tr>
+            <td>Revenue Projection ($)</td>
+            <td>Formula-based estimate of potential revenue</td>
+            <td>Helps prioritise which leads to pursue first based on expected return</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Revenue Formula -->
+    <section id="revenue-formula">
+      <div class="section-label">Section 05</div>
+      <h2>Revenue Projection Formula</h2>
+
+      <div class="formula-box">
+        Revenue = (Followers × 0.04 × 3) × 0.015 × 97
+      </div>
+
+      <table class="metric-table" style="margin-top:16px">
+        <thead><tr><th>Component</th><th>Value</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Followers × 0.04</td><td>4%</td><td>Estimated conversion rate from follower to engaged prospect</td></tr>
+          <tr><td>× 3</td><td>3 touches</td><td>Average touchpoints in a nurture sequence before conversion</td></tr>
+          <tr><td>× 0.015</td><td>1.5%</td><td>Platform fee / close rate on final offer</td></tr>
+          <tr><td>× 97</td><td>$97</td><td>Offer price point</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Example calculations</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px">
+        <div class="card" style="text-align:center">
+          <div style="color:#aaa;font-size:.75rem;margin-bottom:6px">20K followers</div>
+          <div style="color:var(--mg);font-size:1.5rem;font-weight:800">$69.84</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div style="color:#aaa;font-size:.75rem;margin-bottom:6px">50K followers</div>
+          <div style="color:var(--mg);font-size:1.5rem;font-weight:800">$174.60</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div style="color:#aaa;font-size:.75rem;margin-bottom:6px">125K followers</div>
+          <div style="color:var(--mg);font-size:1.5rem;font-weight:800">$436.50</div>
+        </div>
+      </div>
+
+      <div class="callout callout-tip" style="margin-top:18px">
+        <span class="callout-icon">💡</span>
+        <p>Revenue Projection is a <strong>directional estimate</strong>, not a guarantee. Use it to rank and prioritise leads relative to each other, not as an absolute forecast.</p>
+      </div>
+    </section>
+
+    <!-- Engagement Guide -->
+    <section id="engagement-guide">
+      <div class="section-label">Section 06</div>
+      <h2>Reading Engagement Rates</h2>
+      <p>Engagement rate is colour-coded in the dashboard to help you instantly identify quality.</p>
+
+      <div class="band-grid">
+        <div class="band band-hi">
+          <div class="rate">3%+</div>
+          <div class="label">High</div>
+          <div class="note">Excellent — audience is highly active. Prioritise these leads.</div>
+        </div>
+        <div class="band band-mid">
+          <div class="rate">1–3%</div>
+          <div class="label">Average</div>
+          <div class="note">Solid. Industry standard for micro-influencers. Good candidates.</div>
+        </div>
+        <div class="band band-lo">
+          <div class="rate">&lt;1%</div>
+          <div class="label">Low</div>
+          <div class="note">Investigate further. Could indicate inactive or purchased followers.</div>
+        </div>
+      </div>
+
+      <div class="callout callout-info" style="margin-top:18px">
+        <span class="callout-icon">ℹ</span>
+        <p>Instagram's average engagement rate across all account sizes is <strong>~0.6%</strong>. Micro-influencers (under 100K) typically outperform at <strong>2–5%</strong> — which is exactly why this follower range is so valuable.</p>
+      </div>
+    </section>
+
+    <!-- Hashtag Tips -->
+    <section id="hashtag-tips">
+      <div class="section-label">Section 07</div>
+      <h2>Hashtag Strategy</h2>
+      <p>The quality of your hashtags directly determines the quality of your leads. Here's how to pick well.</p>
+
+      <h3>Use niche-specific hashtags, not mega-hashtags</h3>
+      <div class="card">
+        <p style="margin-bottom:10px"><strong style="color:#ff6060">❌ Avoid</strong> — mega hashtags with hundreds of millions of posts:</p>
+        <p style="margin-bottom:16px">
+          <span class="tag tag-pu">#fitness</span>
+          <span class="tag tag-pu">#health</span>
+          <span class="tag tag-pu">#motivation</span>
+          <span class="tag tag-pu">#lifestyle</span>
+        </p>
+        <p style="margin-bottom:10px"><strong style="color:#00ff88">✓ Prefer</strong> — niche hashtags with 100K–5M posts:</p>
+        <p>
+          <span class="tag tag-tl">#holisticnutrition</span>
+          <span class="tag tag-tl">#femaleentrepreneur</span>
+          <span class="tag tag-tl">#mindsetcoach</span>
+          <span class="tag tag-tl">#manifestationcoach</span>
+          <span class="tag tag-tl">#wellnessinfluencer</span>
+        </p>
+      </div>
+
+      <h3>Stack 3–6 hashtags per run</h3>
+      <p>Using multiple related hashtags in one run increases the pool of unique profiles found. The app deduplicates automatically — a handle only gets audited once even if it appears under several hashtags.</p>
+
+      <h3>Example hashtag sets by niche</h3>
+      <table class="metric-table">
+        <thead><tr><th>Niche</th><th>Recommended Hashtags</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Wellness / Coaching</td>
+            <td><code>wellnesscoach</code> · <code>lifecoach</code> · <code>mindsetcoach</code> · <code>holistichealing</code></td>
+          </tr>
+          <tr>
+            <td>Female Entrepreneurship</td>
+            <td><code>femalefounder</code> · <code>womenentrepreneurs</code> · <code>bossbabe</code> · <code>girlboss</code></td>
+          </tr>
+          <tr>
+            <td>Manifestation / Spirituality</td>
+            <td><code>manifestationcoach</code> · <code>lawofattractioncoach</code> · <code>spiritualbusiness</code></td>
+          </tr>
+          <tr>
+            <td>Fitness / Body Transformation</td>
+            <td><code>fitnesscoach</code> · <code>nutritioncoach</code> · <code>strengthtraining</code> · <code>fatlosstips</code></td>
+          </tr>
+          <tr>
+            <td>Personal Finance</td>
+            <td><code>financialfreedom</code> · <code>moneymindset</code> · <code>wealthbuilding</code> · <code>budgetingtips</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Reading Results -->
+    <section id="reading-results">
+      <div class="section-label">Section 08</div>
+      <h2>Reading Your Results</h2>
+
+      <h3>Sorting the table</h3>
+      <p>Click any column header to sort. Default sort is <strong>Engagement Rate (high → low)</strong> — the best leads appear first. Click again to reverse the sort direction.</p>
+
+      <h3>What to look for in a great lead</h3>
+      <div class="card card-green">
+        <p style="color:#00ff88;font-weight:700;margin-bottom:10px">Strong lead signals:</p>
+        <p>✦ &nbsp;Engagement rate <strong>3%+</strong><br>
+           ✦ &nbsp;Posts at least <strong>3× per week</strong> (active, engaged community)<br>
+           ✦ &nbsp;Top format is <strong>Reels</strong> (highest organic reach on Instagram)<br>
+           ✦ &nbsp;Email address available (direct outreach possible)<br>
+           ✦ &nbsp;Follower count in the <strong>40K–80K</strong> range (sweet spot for CPM vs. engagement)
+        </p>
+      </div>
+
+      <div class="card card-mg" style="margin-top:14px">
+        <p style="color:#FF00FF;font-weight:700;margin-bottom:10px">Treat with caution if:</p>
+        <p>⚠ &nbsp;Engagement below <strong>0.5%</strong> despite large following (possible purchased followers)<br>
+           ⚠ &nbsp;Zero posts in the last 30 days (inactive account)<br>
+           ⚠ &nbsp;Very high follower count but almost no comments (vanity metrics)<br>
+           ⚠ &nbsp;Bio contains no niche keywords related to your offer
+        </p>
+      </div>
+
+      <h3>The Contact Info column</h3>
+      <p>
+        The app extracts email from three places: the official business email field, the public contact field, and the bio text (scanned with a pattern matcher). A <strong style="color:#00ff88">green</strong> value means contact info was found. <strong style="color:#555">Grey N/A</strong> means the account has not made contact info public — use Instagram DM for outreach instead.
+      </p>
+    </section>
+
+    <!-- Exporting -->
+    <section id="exporting">
+      <div class="section-label">Section 09</div>
+      <h2>Exporting Your Lead List</h2>
+
+      <p>Click <strong style="color:#00f2ff">Download CSV</strong> at the top-right of the results table. The file is named <code>shared_success_leads_YYYY-MM-DD.csv</code> and contains all columns including full bio text, post counts by type, and revenue projections.</p>
+
+      <h3>CSV columns included</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+        <span class="tag tag-tl">Handle</span>
+        <span class="tag tag-tl">Full Name</span>
+        <span class="tag tag-tl">Profile URL</span>
+        <span class="tag tag-tl">Followers</span>
+        <span class="tag tag-tl">Following</span>
+        <span class="tag tag-tl">Total Posts</span>
+        <span class="tag tag-tl">Engagement Rate (%)</span>
+        <span class="tag tag-tl">Post Frequency (wk)</span>
+        <span class="tag tag-tl">Avg Likes</span>
+        <span class="tag tag-tl">Avg Comments</span>
+        <span class="tag tag-tl">Total Likes (15 posts)</span>
+        <span class="tag tag-tl">Total Comments (15 posts)</span>
+        <span class="tag tag-tl">Top Post Type</span>
+        <span class="tag tag-tl">Reels</span>
+        <span class="tag tag-tl">Carousels</span>
+        <span class="tag tag-tl">Images</span>
+        <span class="tag tag-tl">Email</span>
+        <span class="tag tag-tl">Phone</span>
+        <span class="tag tag-tl">Bio</span>
+        <span class="tag tag-tl">Revenue Projection ($)</span>
+      </div>
+
+      <div class="callout callout-tip" style="margin-top:18px">
+        <span class="callout-icon">💡</span>
+        <p>Import the CSV into Google Sheets, Notion, Airtable, or your CRM. Sort by Revenue Projection to build your outreach priority queue.</p>
+      </div>
+    </section>
+
+    <!-- Troubleshooting -->
+    <section id="troubleshooting">
+      <div class="section-label">Section 10</div>
+      <h2>Troubleshooting</h2>
+
+      <table class="metric-table">
+        <thead><tr><th>Problem</th><th>Likely Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Red error after clicking Launch</td>
+            <td>Invalid or expired API token</td>
+            <td>Check your token at <code>apify.com/account/integrations</code> and paste a fresh one</td>
+          </tr>
+          <tr>
+            <td>"No profiles found in range"</td>
+            <td>Hashtags too niche or follower filter too tight</td>
+            <td>Broaden your hashtags or widen the follower range (e.g. 10K–200K)</td>
+          </tr>
+          <tr>
+            <td>Phase 1 runs but Phase 2 returns 0 results</td>
+            <td>Profiles discovered are all private accounts</td>
+            <td>Try hashtags associated with creator/business accounts rather than personal ones</td>
+          </tr>
+          <tr>
+            <td>Run stuck on "RUNNING" for more than 10 min</td>
+            <td>Apify actor queued or rate-limited</td>
+            <td>Check your Apify console for the run status; reload and try again with fewer results</td>
+          </tr>
+          <tr>
+            <td>Engagement rate shows 0% for all leads</td>
+            <td>Profile scraper returned posts without like/comment counts</td>
+            <td>Instagram occasionally withholds counts; this is an Instagram-side limitation</td>
+          </tr>
+          <tr>
+            <td>All emails show N/A</td>
+            <td>Accounts use personal profiles, not business profiles</td>
+            <td>Normal for lifestyle creators — use DM outreach for these accounts</td>
+          </tr>
+          <tr>
+            <td>App times out on Vercel</td>
+            <td>Free tier has a 10-second function limit</td>
+            <td>Reduce "Posts to Scan" to 50 and "Max Profiles" to 10, or upgrade to Vercel Pro</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="section-label">Section 11</div>
+      <h2>Frequently Asked Questions</h2>
+
+      <details>
+        <summary>How long does a full run take?</summary>
+        <div class="ans">Phase 1 (hashtag scan) takes 1–3 minutes depending on the post limit. Phase 2 (deep audit of 20 profiles) takes another 2–5 minutes. A full run is typically complete in <strong>4–8 minutes</strong>.</div>
+      </details>
+
+      <details>
+        <summary>Can I run the app for multiple niches at once?</summary>
+        <div class="ans">Not simultaneously in one run, but you can open multiple browser tabs pointing to the app and run different hashtag sets in parallel. Each run uses separate Apify actor instances.</div>
+      </details>
+
+      <details>
+        <summary>Why are some follower counts showing as 0?</summary>
+        <div class="ans">Instagram's API doesn't always return follower counts in post-level data. When this happens, the app includes those accounts in the audit queue anyway (up to the max audit limit) so the profile scraper can retrieve the accurate count.</div>
+      </details>
+
+      <details>
+        <summary>Will this work on private Instagram accounts?</summary>
+        <div class="ans">No. Apify scrapers can only access publicly visible data. Private accounts will not appear in results.</div>
+      </details>
+
+      <details>
+        <summary>How accurate is the Revenue Projection?</summary>
+        <div class="ans">It is a directional estimate based on fixed assumptions (4% conversion, $97 offer, 1.5% fee). Your actual results will vary based on your offer, outreach quality, and audience fit. Use it for relative ranking between leads, not as an absolute forecast.</div>
+      </details>
+
+      <details>
+        <summary>Can I change the offer price in the revenue formula?</summary>
+        <div class="ans">Currently the $97 price is fixed in the backend. To customise it, open <code>app.py</code>, find the <code>revenue_projection</code> function, and change the <code>97</code> to your price point. Then redeploy with <code>vercel --prod</code>.</div>
+      </details>
+
+      <details>
+        <summary>How do I re-run a fresh search after results are shown?</summary>
+        <div class="ans">Just update the hashtags or settings and click <strong>Launch Discovery</strong> again. The previous results will be replaced when the new run completes.</div>
+      </details>
+
+      <details>
+        <summary>Is my Apify token stored anywhere?</summary>
+        <div class="ans">No. The token is held only in your browser's memory for the current session. It is never logged, stored in a database, or transmitted anywhere other than directly to Apify's API.</div>
+      </details>
+
+    </section>
+
+    <!-- Footer -->
+    <div style="margin-top:60px;padding-top:24px;border-top:1px solid rgba(128,0,128,.3);text-align:center">
+      <p style="color:#555;font-size:.78rem;letter-spacing:2px;text-transform:uppercase">
+        Shared Success Studios &nbsp;·&nbsp; Discovery Station &nbsp;·&nbsp; Micro-Influencer Intelligence
+      </p>
+      <a href="/" class="back-btn" style="display:inline-block;margin-top:16px">← Back to App</a>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /layout -->
+
+<script>
+  // Highlight active nav link on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const links    = document.querySelectorAll('.sidebar nav a');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.sidebar nav a[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
