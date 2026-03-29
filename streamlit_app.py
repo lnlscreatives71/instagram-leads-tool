@@ -309,7 +309,7 @@ def main():
 
         max_audit = st.slider(
             "Max Profiles to Deep-Audit",
-            min_value=5, max_value=50, value=20, step=5,
+            min_value=5, max_value=100, value=20, step=5,
             help="Profiles that pass the follower filter get a full 15-post audit."
         )
 
@@ -373,9 +373,9 @@ def main():
     st.markdown("## 🔍 Phase 1 — Hashtag Discovery")
 
     discovery_input = {
-        "hashtags": hashtags,
+        "directUrls": [f"https://www.instagram.com/explore/tags/{h}/" for h in hashtags],
         "resultsType": "posts",
-        "resultsLimit": 150,
+        "resultsLimit": 300,
     }
 
     with st.spinner("Scanning Instagram hashtags…"):
@@ -535,9 +535,9 @@ def main():
             "Avg Comments":           "{:,.0f}",
             "Revenue Projection ($)": "${:,.2f}",
         })
-        .background_gradient(
+        .bar(
             subset=["Engagement Rate (%)", "Revenue Projection ($)"],
-            cmap="RdPu"
+            color="#800080"
         )
     )
     st.dataframe(styled, use_container_width=True, height=520)
